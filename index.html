@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Antología de Hábitos Estudiantiles</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --ink: #1a1208;
+    --parchment: #f5efe4;
+    --gold: #c9973a;
+    --gold-light: #e8c97a;
+    --deep-red: #7a1f2e;
+    --muted: #8b7355;
+    --cream: #faf6ee;
+    --border: #d4c4a0;
+    --shadow: rgba(26,18,8,0.15);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'Cormorant Garamond', serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 28px, rgba(180,155,100,0.04) 28px, rgba(180,155,100,0.04) 29px),
+      repeating-linear-gradient(90deg, transparent, transparent 28px, rgba(180,155,100,0.03) 28px, rgba(180,155,100,0.03) 29px);
+    pointer-events: none; z-index: 0;
+  }
+
+  /* HEADER */
+  header {
+    position: relative; text-align: center;
+    padding: 80px 40px 60px;
+    background: var(--ink); overflow: hidden;
+  }
+  header::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 20% 50%, rgba(201,151,58,0.12) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 50%, rgba(122,31,46,0.15) 0%, transparent 60%);
+  }
+  .header-ornament {
+    color: var(--gold); font-size: 1.1rem; letter-spacing: 0.4em;
+    text-transform: uppercase; font-family: 'Montserrat', sans-serif;
+    font-weight: 300; opacity: 0.8; margin-bottom: 20px; position: relative;
+    display: flex; align-items: center; justify-content: center; gap: 16px;
+  }
+  .header-ornament::before, .header-ornament::after {
+    content: ''; flex: 1; max-width: 80px; height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold));
+  }
+  .header-ornament::after { background: linear-gradient(to left, transparent, var(--gold)); }
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.2rem, 5vw, 4rem); font-weight: 900;
+    color: var(--parchment); line-height: 1.1; position: relative;
+    text-shadow: 0 2px 20px rgba(0,0,0,0.4);
+  }
+  header h1 em {
+    color: var(--gold-light); font-style: italic; display: block;
+    font-weight: 400; font-size: 0.55em; letter-spacing: 0.06em; margin-top: 8px;
+  }
+  .header-meta { margin-top: 28px; display: flex; justify-content: center; gap: 40px; position: relative; }
+  .meta-item { text-align: center; color: var(--border); }
+  .meta-item strong { display: block; font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--gold-light); font-weight: 700; }
+  .meta-item span { font-size: 0.78rem; letter-spacing: 0.15em; text-transform: uppercase; font-family: 'Montserrat', sans-serif; font-weight: 300; }
+  .header-divider { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 40px; position: relative; }
+  .header-divider::before { content: ''; position: absolute; left: 0; right: 0; height: 1px; background: linear-gradient(to right, transparent, var(--gold) 30%, var(--gold) 70%, transparent); opacity: 0.4; }
+  .diamond { width: 8px; height: 8px; background: var(--gold); transform: rotate(45deg); position: relative; z-index: 1; }
+
+  /* INTRO */
+  .intro-section { max-width: 900px; margin: 0 auto; padding: 60px 40px 30px; text-align: center; position: relative; z-index: 1; }
+  .intro-section p { font-size: 1.25rem; line-height: 1.9; color: var(--muted); font-style: italic; font-weight: 300; }
+
+  /* DROPDOWN */
+  .selector-container { max-width: 800px; margin: 36px auto 10px; padding: 0 40px; position: relative; z-index: 10; }
+  .selector-label { font-family: 'Montserrat', sans-serif; font-size: 0.65rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .selector-row { display: flex; gap: 10px; align-items: stretch; }
+  .custom-select-wrapper { flex: 1; position: relative; }
+  .custom-select-wrapper::after { content: '▾'; position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: var(--gold); font-size: 1rem; pointer-events: none; }
+  #question-select { width: 100%; appearance: none; -webkit-appearance: none; border: 1px solid var(--border); background: white; padding: 13px 44px 13px 18px; font-family: 'Cormorant Garamond', serif; font-size: 1.05rem; color: var(--ink); cursor: pointer; border-radius: 2px; box-shadow: 0 4px 20px var(--shadow); outline: none; transition: border-color 0.2s; }
+  #question-select:focus { border-color: var(--gold); }
+  #question-select option { font-family: 'Cormorant Garamond', serif; font-size: 1rem; color: var(--ink); }
+  #question-select option.opt-placeholder { color: #aaa; font-style: italic; }
+  #question-select optgroup { font-family: 'Montserrat', sans-serif; font-size: 0.75rem; font-style: normal; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
+  .clear-btn { flex-shrink: 0; display: flex; align-items: center; gap: 8px; padding: 13px 22px; border: 1px solid var(--border); background: white; font-family: 'Montserrat', sans-serif; font-size: 0.65rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); cursor: pointer; border-radius: 2px; box-shadow: 0 4px 20px var(--shadow); transition: all 0.25s; white-space: nowrap; opacity: 0; pointer-events: none; transform: translateX(6px); }
+  .clear-btn.visible { opacity: 1; pointer-events: auto; transform: translateX(0); }
+  .clear-btn:hover { background: var(--deep-red); border-color: var(--deep-red); color: white; }
+  .clear-btn svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; }
+  .active-filter-banner { display: none; max-width: 800px; margin: 10px auto 0; padding: 0 40px; position: relative; z-index: 1; }
+  .active-filter-banner.visible { display: block; }
+  .banner-inner { display: flex; align-items: center; gap: 12px; background: var(--ink); color: var(--gold-light); padding: 10px 18px; border-radius: 2px; font-family: 'Cormorant Garamond', serif; font-size: 0.95rem; font-style: italic; }
+  .banner-inner span { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .banner-dot { width: 6px; height: 6px; background: var(--gold); border-radius: 50%; flex-shrink: 0; }
+
+  /* CATEGORY FILTERS */
+  .filter-section { max-width: 1100px; margin: 20px auto; padding: 0 40px; position: relative; z-index: 1; }
+  .filter-label { font-family: 'Montserrat', sans-serif; font-size: 0.65rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+  .filter-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+  .filter-btn { padding: 6px 16px; border: 1px solid var(--border); background: transparent; font-family: 'Cormorant Garamond', serif; font-size: 0.95rem; color: var(--muted); cursor: pointer; transition: all 0.25s; border-radius: 1px; }
+  .filter-btn:hover, .filter-btn.active { background: var(--gold); border-color: var(--gold); color: white; }
+
+  /* CHAPTER HEADING */
+  .chapter-heading { max-width: 1100px; margin: 50px auto 0; padding: 0 40px; position: relative; z-index: 1; }
+  .chapter-heading h2 { font-family: 'Playfair Display', serif; font-size: 0.8rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); font-weight: 400; display: flex; align-items: center; gap: 16px; }
+  .chapter-heading h2::after { content: ''; flex: 1; height: 1px; background: linear-gradient(to right, var(--border), transparent); }
+
+  /* CARDS GRID */
+  .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(440px, 1fr)); gap: 30px; max-width: 1100px; margin: 24px auto 0; padding: 0 40px 80px; position: relative; z-index: 1; }
+
+  /* CARD */
+  .card { background: white; border: 1px solid var(--border); box-shadow: 4px 6px 24px var(--shadow); position: relative; overflow: hidden; transition: transform 0.3s ease, box-shadow 0.3s ease, opacity 0.4s ease, filter 0.4s ease; cursor: pointer; border-radius: 2px; animation: fadeUp 0.5s ease both; }
+  .card:hover { transform: translateY(-4px); box-shadow: 8px 14px 40px rgba(26,18,8,0.2); }
+
+  /* Instagram-style background blur */
+  .page-content-blur { transition: filter 0.4s ease; }
+  .page-content-blur.blurred { filter: blur(8px) brightness(0.45) saturate(0.6); pointer-events: none; }
+
+  .card-corner { position: absolute; top: 0; right: 0; width: 0; height: 0; border-style: solid; border-width: 0 36px 36px 0; border-color: transparent var(--parchment) transparent transparent; }
+  .card-number { position: absolute; top: 14px; left: 18px; font-family: 'Playfair Display', serif; font-size: 0.75rem; color: var(--gold); letter-spacing: 0.1em; font-weight: 700; }
+  .card-category-badge { position: absolute; top: 14px; right: 44px; font-family: 'Montserrat', sans-serif; font-size: 0.58rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); padding: 3px 8px; border: 1px solid var(--border); border-radius: 1px; }
+  .card-header { padding: 44px 24px 16px; border-bottom: 1px solid var(--parchment); }
+  .card-header h3 { font-family: 'Playfair Display', serif; font-size: 1.05rem; font-weight: 700; line-height: 1.4; color: var(--ink); }
+  .card-responses { font-family: 'Montserrat', sans-serif; font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); margin-top: 6px; }
+  .chart-controls { display: flex; gap: 0; padding: 12px 24px 0; }
+  .chart-toggle { padding: 5px 14px; border: 1px solid var(--border); background: transparent; font-family: 'Montserrat', sans-serif; font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); cursor: pointer; transition: all 0.2s; }
+  .chart-toggle:first-child { border-right: none; border-radius: 2px 0 0 2px; }
+  .chart-toggle:last-child { border-radius: 0 2px 2px 0; }
+  .chart-toggle.active { background: var(--ink); border-color: var(--ink); color: var(--gold-light); }
+  .chart-area { padding: 16px 24px 24px; position: relative; }
+  .chart-area canvas { max-height: 260px; }
+  .top-stat { display: flex; align-items: center; gap: 12px; margin: 0 24px 16px; padding: 10px 14px; background: var(--parchment); border-left: 3px solid var(--gold); }
+  .top-stat-pct { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 700; color: var(--deep-red); line-height: 1; flex-shrink: 0; }
+  .top-stat-label { font-size: 0.88rem; color: var(--muted); line-height: 1.35; font-style: italic; }
+  .no-results { grid-column: 1/-1; text-align: center; padding: 80px 20px; color: var(--muted); font-size: 1.3rem; font-style: italic; display: none; }
+  footer { background: var(--ink); color: var(--border); text-align: center; padding: 40px; font-family: 'Montserrat', sans-serif; font-size: 0.7rem; letter-spacing: 0.15em; position: relative; z-index: 1; }
+  footer span { color: var(--gold); }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ════════════════════════════════════
+     MODAL INSTAGRAM-STYLE
+     ════════════════════════════════════ */
+  #modal-overlay {
+    position: fixed; inset: 0; z-index: 500;
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.35s ease;
+    background: radial-gradient(
+      ellipse 80% 80% at center,
+      rgba(0,0,0,0.5) 0%,
+      rgba(0,0,0,0.85) 100%
+    );
+  }
+  #modal-overlay.open { opacity: 1; pointer-events: auto; }
+
+  #modal-card {
+    background: white;
+    border: 2px solid var(--gold);
+    border-radius: 4px;
+    box-shadow: 0 40px 120px rgba(0,0,0,0.8), 0 0 60px rgba(201,151,58,0.25);
+    width: min(700px, 94vw);
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+    transform: scale(0.88) translateY(30px);
+    transition: transform 0.42s cubic-bezier(0.34,1.45,0.64,1), opacity 0.35s ease;
+    opacity: 0;
+  }
+  #modal-overlay.open #modal-card {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+  #modal-card::-webkit-scrollbar { width: 5px; }
+  #modal-card::-webkit-scrollbar-track { background: var(--parchment); }
+  #modal-card::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 2px; }
+
+  #modal-card .card-corner { border-color: transparent var(--parchment) transparent transparent; }
+  #modal-card .card-header h3 { font-size: 1.4rem; line-height: 1.45; }
+  #modal-card .top-stat-pct { font-size: 2.4rem; }
+  #modal-card .top-stat-label { font-size: 1rem; }
+  #modal-card .chart-area canvas { max-height: 380px !important; }
+
+  #modal-close {
+    position: fixed; top: 24px; right: 28px; z-index: 600;
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(26,18,8,0.9); color: var(--gold-light);
+    border: 1px solid var(--gold); padding: 9px 18px;
+    font-family: 'Montserrat', sans-serif; font-size: 0.65rem;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    cursor: pointer; border-radius: 2px;
+    opacity: 0; transform: translateY(-12px);
+    transition: opacity 0.3s ease 0.15s, transform 0.3s ease 0.15s;
+    pointer-events: none;
+  }
+  #modal-overlay.open #modal-close { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  #modal-close:hover { background: var(--deep-red); border-color: var(--deep-red); }
+  #modal-close svg { width: 11px; height: 11px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; }
+
+  .modal-nav {
+    position: fixed; top: 50%; z-index: 600;
+    transform: translateY(-50%);
+    background: rgba(26,18,8,0.75); color: var(--gold-light);
+    border: 1px solid rgba(201,151,58,0.4);
+    width: 44px; height: 44px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 1.4rem; line-height: 1;
+    transition: background 0.2s, opacity 0.3s ease 0.2s, transform 0.3s ease 0.2s;
+    opacity: 0; pointer-events: none;
+  }
+  .modal-nav:hover { background: rgba(201,151,58,0.9); color: var(--ink); }
+  #modal-prev { left: 16px; }
+  #modal-next { right: 16px; }
+  #modal-overlay.open .modal-nav { opacity: 1; pointer-events: auto; }
+  .modal-nav.hidden { opacity: 0 !important; pointer-events: none !important; }
+
+  #modal-counter {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    z-index: 600;
+    background: rgba(26,18,8,0.8); color: var(--gold-light);
+    border: 1px solid rgba(201,151,58,0.35);
+    padding: 5px 14px; border-radius: 20px;
+    font-family: 'Montserrat', sans-serif; font-size: 0.62rem;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.3s ease 0.25s;
+  }
+  #modal-overlay.open #modal-counter { opacity: 1; }
+
+  /* ════════════════════════════════════
+     SECCIÓN DE CONSULTAS IA
+     ════════════════════════════════════ */
+  .ai-query-section {
+    max-width: 900px;
+    margin: 40px auto 80px;
+    padding: 0 40px;
+    position: relative;
+    z-index: 1;
+  }
+  .ai-container {
+    background: white;
+    border: 1px solid var(--border);
+    padding: 40px;
+    box-shadow: 4px 6px 24px var(--shadow);
+    border-radius: 2px;
+  }
+  .ai-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-bottom: 12px;
+  }
+  .ai-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .ai-subtitle {
+    text-align: center;
+    font-size: 1.05rem;
+    color: var(--muted);
+    font-style: italic;
+    margin-bottom: 24px;
+  }
+  .ai-input-group {
+    display: flex;
+    gap: 12px;
+  }
+  #ai-input {
+    flex: 1;
+    padding: 14px 18px;
+    border: 1px solid var(--border);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    color: var(--ink);
+    outline: none;
+    border-radius: 2px;
+  }
+  #ai-input:focus {
+    border-color: var(--gold);
+  }
+  #ai-submit-btn {
+    padding: 0 28px;
+    background: var(--ink);
+    color: var(--gold-light);
+    border: 1px solid var(--ink);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-radius: 2px;
+  }
+  #ai-submit-btn:hover {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: white;
+  }
+  .ai-response-box {
+    margin-top: 24px;
+    padding: 20px;
+    background: var(--parchment);
+    border-left: 3px solid var(--gold);
+    min-height: 60px;
+    transition: all 0.3s ease;
+  }
+  .ai-response-box.hidden {
+    display: none;
+  }
+  #ai-text-output {
+    font-size: 1.15rem;
+    line-height: 1.6;
+    color: var(--ink);
+  }
+  .ai-loading {
+    font-style: italic;
+    color: var(--muted);
+  }
+
+  @media (max-width: 640px) {
+    .cards-grid { grid-template-columns: 1fr; padding: 0 20px 60px; }
+    .intro-section, .filter-section, .chapter-heading, .ai-query-section { padding: 40px 20px 0; }
+    .selector-container { padding: 0 20px; }
+    .active-filter-banner { padding: 0 20px; }
+    .header-meta { gap: 20px; }
+    #modal-prev { left: 6px; } #modal-next { right: 6px; }
+    #modal-card { width: 96vw; }
+    .ai-input-group { flex-direction: column; }
+    #ai-submit-btn { padding: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="page-wrap" class="page-content-blur">
+
+  <header>
+    <div class="header-ornament"><span>Encuesta Estudiantil · 2026</span></div>
+    <h1>Antología de Hábitos<em>Vida fuera del aula universitaria</em></h1>
+    <div class="header-meta">
+      <div class="meta-item"><strong>147</strong><span>Respuestas</span></div>
+      <div class="meta-item"><strong>30</strong><span>Preguntas</span></div>
+      <div class="meta-item"><strong>7</strong><span>Categorías</span></div>
+    </div>
+    <div class="header-divider">
+      <div class="diamond"></div>
+      <div class="diamond" style="width:5px;height:5px;opacity:0.5"></div>
+      <div class="diamond"></div>
+    </div>
+  </header>
+
+  <section class="intro-section">
+    <p>Selecciona cualquier pregunta del menú desplegable para ver únicamente sus resultados, o explora todas a través de las categorías. Haz clic en una tarjeta para abrirla en detalle.</p>
+  </section>
+
+  <div class="selector-container">
+    <div class="selector-label">Selecciona una pregunta para explorar</div>
+    <div class="selector-row">
+      <div class="custom-select-wrapper">
+        <select id="question-select" onchange="onSelectQuestion()">
+          <option value="" class="opt-placeholder">— Ver todas las preguntas —</option>
+        </select>
+      </div>
+      <button class="clear-btn" id="clear-btn" onclick="clearSelection()">
+        <svg viewBox="0 0 12 12"><line x1="1" y1="1" x2="11" y2="11"/><line x1="11" y1="1" x2="1" y2="11"/></svg>
+        Limpiar filtro
+      </button>
+    </div>
+  </div>
+
+  <div class="active-filter-banner" id="filter-banner">
+    <div class="banner-inner"><div class="banner-dot"></div><span id="banner-text"></span></div>
+  </div>
+
+  <div class="filter-section">
+    <div class="filter-label">Filtrar por categoría</div>
+    <div class="filter-buttons" id="filter-buttons">
+      <button class="filter-btn active" onclick="setFilter('all', this)">Todas</button>
+    </div>
+  </div>
+
+  <div class="chapter-heading"><h2>Preguntas del cuestionario</h2></div>
+
+  <div class="cards-grid" id="cards-grid">
+    <div class="no-results" id="no-results">No se encontraron preguntas que coincidan.</div>
+  </div>
+
+  <section class="ai-query-section">
+    <div class="ai-container">
+      <div class="ai-header">
+        <div class="diamond"></div>
+        <h2>Pregúntale a la Antología (Asistente IA)</h2>
+        <div class="diamond"></div>
+      </div>
+      <p class="ai-subtitle">Plantea cualquier duda sobre los hábitos de los 147 estudiantes y la IA analizará los datos para darte una respuesta concreta.</p>
+      
+      <div class="ai-input-group">
+        <input type="text" id="ai-input" placeholder="Ej. ¿Existe alguna relación entre el estrés y el consumo de vicios?" autocomplete="off">
+        <button id="ai-submit-btn" onclick="sendAiQuery()">Consultar</button>
+      </div>
+      
+      <div id="ai-response-box" class="ai-response-box hidden">
+        <div id="ai-loading" class="ai-loading hidden">Analizando datos...</div>
+        <div id="ai-text-output"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>Antología de Hábitos Estudiantiles &nbsp;·&nbsp; <span>147 participantes</span> &nbsp;·&nbsp; Mayo 2026</footer>
+</div>
+
+<div id="modal-overlay" onclick="onOverlayClick(event)">
+  <button id="modal-close" onclick="closeModal()">
+    <svg viewBox="0 0 11 11"><line x1="1" y1="1" x2="10" y2="10"/><line x1="10" y1="1" x2="1" y2="11"/></svg>
+    Cerrar
+  </button>
+  <button id="modal-prev" class="modal-nav" onclick="navigateModal(-1)" title="Anterior">&#8592;</button>
+  <button id="modal-next" class="modal-nav" onclick="navigateModal(1)" title="Siguiente">&#8594;</button>
+  <div id="modal-counter"></div>
+  <div id="modal-card">
+    <div class="card-corner"></div>
+    <div class="card-number" id="mc-number"></div>
+    <div class="card-category-badge" id="mc-badge"></div>
+    <div class="card-header">
+      <h3 id="mc-title"></h3>
+      <div class="card-responses" id="mc-responses"></div>
+    </div>
+    <div class="chart-controls" id="mc-controls">
+      <button class="chart-toggle active" data-type="bar" onclick="switchModalChart('bar',this)">Barras</button>
+      <button class="chart-toggle" data-type="pie" onclick="switchModalChart('pie',this)">Pastel</button>
+    </div>
+    <div class="top-stat">
+      <div class="top-stat-pct" id="mc-pct"></div>
+      <div class="top-stat-label" id="mc-top-label"></div>
+    </div>
+    <div class="chart-area">
+      <canvas id="modal-canvas"></canvas>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ─── DATA ─── */
+const RAW_DATA = {
+  "Semestre Actual": {"6°":43,"5°":40,"8°":31,"3°":30,"9° en adelante":2,"7°":1},
+  "Edad": {"22 - 24":60,"20 - 21":55,"17 - 19":30,"25 en adelante":2},
+  "Género": {"Masculino":84,"Femenino":63},
+  "¿Trabajas además de estudiar?": {"No":71,"Solo en vacaciones":40,"Sí, medio tiempo":34,"Sí, tiempo completo":2},
+  "¿Con quién vives actualmente?": {"Con mi familia":116,"Vivo solo/a":31},
+  "¿Cuántas horas al día dedicas a redes sociales? (TikTok, Instagram, X, YouTube…)": {"3 - 4 horas":67,"Más de 4 horas":40,"1 - 2 horas":38,"Menos de 1 hora":2},
+  "¿Cuántas horas por semana juegas videojuegos?": {"4 - 7 horas":70,"1 - 3 horas":46,"No juego":31},
+  "¿Cuántas horas semanales ves contenido en streaming? (Netflix, Prime, Twitch…)": {"1 - 3 horas":75,"4 - 7 horas":71,"No veo":1},
+  "¿A qué hora duermes habitualmente entre semana?": {"11 pm – 12 am":44,"1 am – 2 am":40,"12 am – 1 am":32,"Antes de las 11 pm":31},
+  "¿Cuáles son tus principales actividades fuera de clases?": {"Redes sociales, Amigos, Hobbies creativos, Lectura":40,"Videojuegos, Amigos, Hobbies creativos":30,"Videojuegos, Deporte, Amigos, Trabajo, Hobbies creativos":30,"Redes sociales, Amigos, Hobbies creativos":25,"Redes sociales, Videojuegos, Amigos":10,"Otras combinaciones":12},
+  "¿Consumes tabaco o productos de vapeo?": {"Nunca":79,"Ocasionalmente":38,"1–2 veces por semana":30},
+  "¿Consumes bebidas alcohólicas?": {"1–2 veces al mes":71,"1 vez por semana":42,"2–3 veces por semana":30,"Nunca":3,"4 o más veces por semana":1},
+  "Cuando consumes alcohol, ¿cuántos tragos tomas?": {"3–5 tragos":85,"Más de 5 tragos":32,"1–2 tragos":28,"No aplica":2},
+  "¿Consumes alguna otra sustancia?": {"No":146,"Otra sustancia":1},
+  "¿Revisas el celular inmediatamente al despertar?": {"Siempre":42,"Casi siempre":38,"Rara vez":34,"A veces":33},
+  "¿Has dejado de entregar tareas por redes sociales o juegos?": {"1–2 veces":67,"3–5 veces":61,"Nunca":19},
+  "¿Sientes ansiedad sin celular o internet?": {"A veces":79,"Rara vez":65,"Nunca":3},
+  "¿Con qué frecuencia te quedas despierto por entretenimiento digital?": {"1 vez por semana":130,"2–3 veces por semana":15,"Casi todos los días":1,"Nunca":1},
+  "¿Practicas algún deporte o actividad física?": {"1 vez por semana":85,"No practico":61,"3–4 veces por semana":1},
+  "¿Lees por placer?": {"Ocasionalmente":71,"1–2 horas/sem":44,"3–4 horas/sem":30,"Nunca":2},
+  "¿Meditas, practicas yoga u otra relajación?": {"No":76,"1 vez por semana":41,"A veces (menos de 1/sem)":30},
+  "¿Participas en club o actividad extracurricular?": {"No":76,"Club deportivo":41,"Actividad artística / cultural":30},
+  "¿Aprendes algo por tu cuenta fuera del plan académico?": {"Ocasionalmente":111,"1–2 horas/sem":33,"Nunca":3},
+  "¿Cocinas o preparas tus propios alimentos?": {"A veces (1–2 veces/sem)":139,"Frecuentemente (3–4/sem)":3,"Casi nunca":2,"Casi siempre (5–6/sem)":2,"Siempre":1},
+  "Mis hábitos fuera de clases afectan mi rendimiento académico": {"4 – De acuerdo":77,"2 – En desacuerdo":34,"3 – Neutral":32,"1 – Totalmente en desacuerdo":3,"5 – Totalmente de acuerdo":1},
+  "Tengo control sobre el tiempo dedicado al entretenimiento digital": {"4 – De acuerdo":66,"2 – En desacuerdo":65,"3 – Neutral":14,"5 – Totalmente de acuerdo":2},
+  "Me siento productivo/a la mayoría de los días": {"3 – Neutral":141,"1 – Totalmente en desacuerdo":2,"4 – De acuerdo":2,"2 – En desacuerdo":1,"5 – Totalmente de acuerdo":1},
+  "El estrés me lleva a practicar mis vicios con más frecuencia": {"3 – Neutral":72,"2 – En desacuerdo":66,"1 – Totalmente en desacuerdo":7,"4 – De acuerdo":2},
+  "Mis hábitos saludables me ayudan a mantener el equilibrio académico": {"4 – De acuerdo":103,"3 – Neutral":40,"1 – Totalmente en desacuerdo":2,"5 – Totalmente de acuerdo":1,"2 – En desacuerdo":1},
+  "Me gustaría recibir orientación sobre hábitos y gestión del tiempo": {"3 – Neutral":69,"5 – Totalmente de acuerdo":42,"2 – En desacuerdo":32,"4 – De acuerdo":3,"1 – Totalmente en desacuerdo":1}
+};
+
+const CATEGORIES = {
+  "Perfil":      ["Semestre Actual","Edad","Género","¿Trabajas además de estudiar?","¿Con quién vives actualmente?"],
+  "Digital":     ["¿Cuántas horas al día dedicas a redes sociales? (TikTok, Instagram, X, YouTube…)","¿Cuántas horas por semana juegas videojuegos?","¿Cuántas horas semanales ves contenido en streaming? (Netflix, Prime, Twitch…)","¿Revisas el celular inmediatamente al despertar?","¿Has dejado de entregar tareas por redes sociales o juegos?","¿Sientes ansiedad sin celular o internet?","¿Con qué frecuencia te quedas despierto por entretenimiento digital?"],
+  "Sueño":       ["¿A qué hora duermes habitualmente entre semana?"],
+  "Actividades": ["¿Cuáles son tus principales actividades fuera de clases?","¿Practicas algún deporte o actividad física?","¿Lees por placer?","¿Meditas, practicas yoga u otra relajación?","¿Participas en club o actividad extracurricular?","¿Aprendes algo por tu cuenta fuera del plan académico?","¿Cocinas o preparas tus propios alimentos?"],
+  "Sustancias":  ["¿Consumes tabaco o productos de vapeo?","¿Consumes bebidas alcohólicas?","Cuando consumes alcohol, ¿cuántos tragos tomas?","¿Consumes alguna otra sustancia?"],
+  "Percepción":  ["Mis hábitos fuera de clases afectan mi rendimiento académico","Tengo control sobre el tiempo dedicado al entretenimiento digital","Me siento productivo/a la mayoría de los días","El estrés me lleva a practicar mis vicios con más frecuencia","Mis hábitos saludables me ayudan a mantener el equilibrio académico","Me gustaría recibir orientación sobre hábitos y gestión del tiempo"]
+};
+
+const Q_CATEGORY = {};
+for (const [cat, qs] of Object.entries(CATEGORIES))
+  for (const q of qs) Q_CATEGORY[q] = cat;
+
+const PALETTES = {
+  bar: ['rgba(201,151,58,0.85)','rgba(122,31,46,0.78)','rgba(90,65,40,0.8)','rgba(168,120,60,0.75)','rgba(74,52,28,0.85)','rgba(210,170,90,0.8)','rgba(148,80,55,0.8)','rgba(64,44,30,0.8)'],
+  pie: ['#c9973a','#7a1f2e','#5a4128','#a8783c','#4a341c','#d2aa5a','#944837','#403820']
+};
+
+let activeFilter = 'all';
+const chartInstances = {};
+let allQuestions = []; 
+let modalCurrentIdx = -1;
+let modalCurrentType = 'bar';
+let modalChartInstance = null;
+
+/* ─── BUILD FILTERS ─── */
+function buildFilters() {
+  const container = document.getElementById('filter-buttons');
+  for (const cat of Object.keys(CATEGORIES)) {
+    const btn = document.createElement('button');
+    btn.className = 'filter-btn';
+    btn.textContent = cat;
+    btn.onclick = () => setFilter(cat, btn);
+    container.appendChild(btn);
+  }
+}
+
+function setFilter(cat, btn) {
+  activeFilter = cat;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  filterCards();
+}
+
+/* ─── BUILD CARDS ─── */
+function buildCards() {
+  const grid = document.getElementById('cards-grid');
+  const noRes = document.getElementById('no-results');
+  grid.innerHTML = '';
+  grid.appendChild(noRes);
+  let idx = 0;
+  for (const [question, counts] of Object.entries(RAW_DATA)) {
+    idx++;
+    const card = createCard(question, counts, idx);
+    card.style.animationDelay = `${(idx-1)*0.04}s`;
+    grid.appendChild(card);
+  }
+}
+
+function createCard(question, counts, idx) {
+  const total = Object.values(counts).reduce((a,b)=>a+b,0);
+  const topEntry = Object.entries(counts)[0];
+  const topPct = Math.round(topEntry[1]/total*100);
+  const cat = Q_CATEGORY[question] || 'General';
+  const canvasId = `chart-${idx}`;
+
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.dataset.question = question.toLowerCase();
+  card.dataset.questionKey = question;
+  card.dataset.category = cat;
+  card.dataset.canvasId = canvasId;
+
+  card.innerHTML = `
+    <div class="card-corner"></div>
+    <div class="card-number">N° ${String(idx).padStart(2,'0')}</div>
+    <div class="card-category-badge">${cat}</div>
+    <div class="card-header">
+      <h3>${question}</h3>
+      <div class="card-responses">${total} respuestas</div>
+    </div>
+    <div class="chart-controls">
+      <button class="chart-toggle active" data-type="bar">Barras</button>
+      <button class="chart-toggle" data-type="pie">Pastel</button>
+    </div>
+    <div class="top-stat">
+      <div class="top-stat-pct">${topPct}%</div>
+      <div class="top-stat-label">${topEntry[0]}</div>
+    </div>
+    <div class="chart-area"><canvas id="${canvasId}"></canvas></div>
+  `;
+
+  card.querySelectorAll('.chart-toggle').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      card.querySelectorAll('.chart-toggle').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      drawChart(canvasId, counts, btn.dataset.type);
+    });
+  });
+
+  card.addEventListener('click', e => {
+    if (e.target.closest('.chart-toggle')) return;
+    openModalForQuestion(question);
+  });
+
+  setTimeout(() => drawChart(canvasId, counts, 'bar'), 0);
+  return card;
+}
+
+/* ─── MINI CHART ─── */
+function drawChart(canvasId, counts, type) {
+  const ctx = document.getElementById(canvasId);
+  if (!ctx) return;
+  if (chartInstances[canvasId]) { chartInstances[canvasId].destroy(); delete chartInstances[canvasId]; }
+  chartInstances[canvasId] = buildChartInstance(ctx, counts, type);
+}
+
+function buildChartInstance(ctx, counts, type, large = false) {
+  const labels = Object.keys(counts).map(l => l.length > 30 ? l.slice(0,28)+'…' : l);
+  const values = Object.values(counts);
+  const total = values.reduce((a,b)=>a+b,0);
+
+  const tooltipCfg = {
+    callbacks: {
+      label: function(item) {
+        const v = item.raw;
+        return ` ${v} respuestas (${Math.round(v/total*100)}%)`;
+      }
+    },
+    backgroundColor: 'rgba(26,18,8,0.93)',
+    titleColor: '#e8c97a', bodyColor: '#f5efe4',
+    borderColor: '#c9973a', borderWidth: 1, padding: 10,
+    titleFont: { family: 'Playfair Display', size: 13 },
+    bodyFont: { family: 'Cormorant Garamond', size: 14 }
+  };
+
+  if (type === 'bar') {
+    const horiz = values.length > 4;
+    return new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [{ data: values, backgroundColor: PALETTES.bar.slice(0,values.length), borderColor:'transparent', borderRadius:3, borderSkipped:false }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: true,
+        indexAxis: horiz ? 'y' : 'x',
+        plugins: { legend:{ display:false }, tooltip: tooltipCfg },
+        scales: {
+          x: { grid:{color:'rgba(180,155,100,0.1)'}, ticks:{font:{family:'Cormorant Garamond',size:11},color:'#8b7355'} },
+          y: { grid:{color:'rgba(180,155,100,0.1)'}, ticks:{font:{family:'Cormorant Garamond',size:11},color:'#8b7355'} }
+        }
+      }
+    });
+  } else {
+    return new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: Object.keys(counts),
+        datasets: [{ data: values, backgroundColor: PALETTES.pie.slice(0,values.length), borderColor:'white', borderWidth:2, hoverOffset:10 }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: true, cutout: '42%',
+        plugins: {
+          tooltip: tooltipCfg,
+          legend: {
+            display: true, position: 'bottom',
+            labels: {
+              font:{family:'Cormorant Garamond',size: large ? 13 : 11},
+              color:'#8b7355', boxWidth:12, padding:10,
+              generateLabels: chart => chart.data.labels.map((label, i) => ({
+                text: label.length > 34 ? label.slice(0,32)+'…' : label,
+                fillStyle: chart.data.datasets[0].backgroundColor[i],
+                strokeStyle: 'white', lineWidth: 2, index: i
+              }))
+            }
+          }
+        }
+      }
+    });
+  }
+}
+
+/* ─── MODAL ─── */
+function openModalForQuestion(question) {
+  allQuestions = Array.from(document.querySelectorAll('.card'))
+    .filter(c => c.style.display !== 'none')
+    .map(c => c.dataset.questionKey);
+
+  modalCurrentIdx = allQuestions.indexOf(question);
+  modalCurrentType = 'bar';
+  renderModal();
+  document.querySelectorAll('#mc-controls .chart-toggle').forEach(b => b.classList.remove('active'));
+  document.querySelector('#mc-controls .chart-toggle[data-type="bar"]').classList.add('active');
+
+  document.getElementById('modal-overlay').classList.add('open');
+  document.getElementById('page-wrap').classList.add('blurred');
+  document.body.style.overflow = 'hidden';
+  document.addEventListener('keydown', onModalKey);
+}
+
+function renderModal() {
+  const question = allQuestions[modalCurrentIdx];
+  const counts = RAW_DATA[question];
+  const total = Object.values(counts).reduce((a,b)=>a+b,0);
+  const topEntry = Object.entries(counts)[0];
+  const topPct = Math.round(topEntry[1]/total*100);
+  const cat = Q_CATEGORY[question] || 'General';
+
+  const card = Array.from(document.querySelectorAll('.card')).find(c => c.dataset.questionKey === question);
+  const allCards = Array.from(document.querySelectorAll('.card'));
+  const globalIdx = allCards.indexOf(card) + 1;
+
+  document.getElementById('mc-number').textContent = `N° ${String(globalIdx).padStart(2,'0')}`;
+  document.getElementById('mc-badge').textContent = cat;
+  document.getElementById('mc-title').textContent = question;
+  document.getElementById('mc-responses').textContent = `${total} respuestas`;
+  document.getElementById('mc-pct').textContent = `${topPct}%`;
+  document.getElementById('mc-top-label').textContent = topEntry[0];
+
+  if (modalChartInstance) { modalChartInstance.destroy(); modalChartInstance = null; }
+  const canvas = document.getElementById('modal-canvas');
+  canvas.width = canvas.width;
+  setTimeout(() => {
+    modalChartInstance = buildChartInstance(canvas, counts, modalCurrentType, true);
+  }, 30);
+
+  document.getElementById('modal-prev').classList.toggle('hidden', modalCurrentIdx === 0);
+  document.getElementById('modal-next').classList.toggle('hidden', modalCurrentIdx === allQuestions.length - 1);
+  document.getElementById('modal-counter').textContent = `${modalCurrentIdx + 1} / ${allQuestions.length}`;
+  document.getElementById('modal-card').scrollTop = 0;
+}
+
+function switchModalChart(type, btn) {
+  modalCurrentType = type;
+  document.querySelectorAll('#mc-controls .chart-toggle').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (modalChartInstance) { modalChartInstance.destroy(); modalChartInstance = null; }
+  const question = allQuestions[modalCurrentIdx];
+  const canvas = document.getElementById('modal-canvas');
+  canvas.width = canvas.width;
+  setTimeout(() => {
+    modalChartInstance = buildChartInstance(canvas, RAW_DATA[question], type, true);
+  }, 20);
+}
+
+function navigateModal(dir) {
+  const next = modalCurrentIdx + dir;
+  if (next < 0 || next >= allQuestions.length) return;
+  modalCurrentIdx = next;
+  modalCurrentType = 'bar';
+  document.querySelectorAll('#mc-controls .chart-toggle').forEach(b => b.classList.remove('active'));
+  document.querySelector('#mc-controls .chart-toggle[data-type="bar"]').classList.add('active');
+
+  const card = document.getElementById('modal-card');
+  card.style.transition = 'opacity 0.15s ease, transform 0.15s ease';
+  card.style.opacity = '0';
+  card.style.transform = `scale(0.95) translateX(${dir * 30}px)`;
+  setTimeout(() => {
+    renderModal();
+    card.style.transition = 'opacity 0.3s ease, transform 0.35s cubic-bezier(0.34,1.4,0.64,1)';
+    card.style.opacity = '1';
+    card.style.transform = 'scale(1) translateX(0)';
+  }, 160);
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  document.getElementById('page-wrap').classList.remove('blurred');
+  document.body.style.overflow = '';
+  document.removeEventListener('keydown', onModalKey);
+  if (modalChartInstance) { modalChartInstance.destroy(); modalChartInstance = null; }
+  const card = document.getElementById('modal-card');
+  card.style.opacity = '';
+  card.style.transform = '';
+  card.style.transition = '';
+}
+
+function onOverlayClick(e) {
+  if (e.target === document.getElementById('modal-overlay')) closeModal();
+}
+
+function onModalKey(e) {
+  if (e.key === 'Escape') closeModal();
+  if (e.key === 'ArrowLeft') navigateModal(-1);
+  if (e.key === 'ArrowRight') navigateModal(1);
+}
+
+/* ─── DROPDOWN ─── */
+function buildDropdown() {
+  const sel = document.getElementById('question-select');
+  for (const [cat, questions] of Object.entries(CATEGORIES)) {
+    const group = document.createElement('optgroup');
+    group.label = `── ${cat} ──`;
+    for (const q of questions) {
+      if (!RAW_DATA[q]) continue;
+      const opt = document.createElement('option');
+      opt.value = q;
+      opt.textContent = q.length > 70 ? q.slice(0,68)+'…' : q;
+      group.appendChild(opt);
+    }
+    sel.appendChild(group);
+  }
+}
+
+let selectedQuestion = '';
+
+function onSelectQuestion() {
+  selectedQuestion = document.getElementById('question-select').value;
+  updateClearBtn(); updateBanner(); filterCards();
+}
+
+function clearSelection() {
+  document.getElementById('question-select').value = '';
+  selectedQuestion = '';
+  activeFilter = 'all';
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector('.filter-btn').classList.add('active');
+  updateClearBtn(); updateBanner(); filterCards();
+}
+
+function updateClearBtn() {
+  document.getElementById('clear-btn').classList.toggle('visible', !!selectedQuestion);
+}
+
+function updateBanner() {
+  const banner = document.getElementById('filter-banner');
+  document.getElementById('banner-text').textContent = selectedQuestion;
+  banner.classList.toggle('visible', !!selectedQuestion);
+}
+
+/* ─── FILTER ─── */
+function filterCards() {
+  const cards = document.querySelectorAll('.card');
+  let visible = 0;
+  cards.forEach(card => {
+    const show = selectedQuestion
+      ? card.dataset.questionKey === selectedQuestion
+      : activeFilter === 'all' || card.dataset.category === activeFilter;
+    card.style.display = show ? '' : 'none';
+    if (show) visible++;
+  });
+  const grid = document.getElementById('cards-grid');
+  grid.style.gridTemplateColumns = visible === 1 ? 'minmax(0,700px)' : 'repeat(auto-fill,minmax(440px,1fr))';
+  grid.style.justifyContent = visible === 1 ? 'center' : '';
+  document.getElementById('no-results').style.display = visible === 0 ? 'block' : 'none';
+}
+
+/* ─── IA LÓGICA ─── */
+async function sendAiQuery() {
+  const inputEl = document.getElementById('ai-input');
+  const responseBox = document.getElementById('ai-response-box');
+  const loadingEl = document.getElementById('ai-loading');
+  const outputEl = document.getElementById('ai-text-output');
+  
+  const query = inputEl.value.trim();
+  if (!query) return;
+  
+  responseBox.classList.remove('hidden');
+  loadingEl.classList.remove('hidden');
+  outputEl.textContent = '';
+  
+  try {
+    const BACKEND_URL = 'https://antologia-a4v0.onrender.com';
+    
+    const response = await fetch(BACKEND_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ 
+        pregunta: query,
+        datosContexto: RAW_DATA 
+      })
+    });
+    
+    if (!response.ok) throw new Error('Error en la comunicación con el servidor.');
+    const data = await response.json();
+    
+    loadingEl.classList.add('hidden');
+    outputEl.textContent = data.respuesta; 
+    
+  } catch (error) {
+    loadingEl.classList.add('hidden');
+    outputEl.innerHTML = `<span style="color:var(--deep-red)">Error: No se pudo conectar con el asistente de IA en este momento. Revisa la URL del endpoint en el archivo JS.</span>`;
+    console.error(error);
+  }
+}
+
+// Permite ejecutar la consulta presionando Enter
+document.getElementById('ai-input').addEventListener('keypress', function(event) {
+  if (event.key === 'Enter') {
+    event.preventDefault();
+    sendAiQuery();
+  }
+});
+
+/* ─── INIT ─── */
+buildFilters();
+buildDropdown();
+buildCards();
+</script>
+</body>
+</html>
