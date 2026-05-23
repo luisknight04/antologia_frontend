@@ -848,7 +848,7 @@ async function sendAiQuery() {
   outputEl.textContent = '';
   
   try {
-    const BACKEND_URL = 'https://antologia-a4v0.onrender.com';
+    const BACKEND_URL = 'https://antologia-a4v0.onrender.com/api/consultar';
     
     const response = await fetch(BACKEND_URL, {
       method: 'POST',
